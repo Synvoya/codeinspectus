@@ -1059,6 +1059,21 @@ describe("detectTechnologies", () => {
     expect(ids(await detectTechnologies(lookalike))).toEqual([]);
   });
 
+  test("detects GitHub Actions when the .github directory is scanned directly", async () => {
+    const project = await temporaryProject();
+    const github = join(project, ".github");
+    await put(project, ".github/workflows/ci.yml", "on: push\njobs: {}\n");
+
+    const result = await detectTechnologies(github);
+
+    expect(result.detected_technologies).toContainEqual({
+      id: "github-actions",
+      kind: "platform",
+      confidence: "high",
+      evidence: [".github/workflows/ci.yml"],
+    });
+  });
+
   test("reads PEP 621 and Poetry dependencies without matching unrelated TOML text", async () => {
     const project = await temporaryProject();
     await put(project, "pyproject.toml", `

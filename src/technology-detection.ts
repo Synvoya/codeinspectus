@@ -1484,7 +1484,9 @@ export async function detectTechnologies(
     }
     addLimitation(state, ".", "symlink_skipped");
   } else if (targetInfo.isDirectory()) {
-    await walkDirectory(target, target, state);
+    // Preserve the repository-relative .github prefix when scanning that directory directly.
+    const detectionRoot = basename(target).toLowerCase() === ".github" ? dirname(target) : target;
+    await walkDirectory(target, detectionRoot, state);
   } else if (targetInfo.isFile()) {
     const targetBase = basename(target).toLowerCase();
     if (
