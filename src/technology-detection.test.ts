@@ -1062,7 +1062,7 @@ describe("detectTechnologies", () => {
   test("detects GitHub Actions when the .github directory is scanned directly", async () => {
     const project = await temporaryProject();
     const github = join(project, ".github");
-    await put(project, ".github/workflows/ci.yml", "on: push\\njobs: {}\\n");
+    await put(project, ".github/workflows/ci.yml", "on: push\njobs: {}\n");
 
     const result = await detectTechnologies(github);
 
