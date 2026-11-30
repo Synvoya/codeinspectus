@@ -213,9 +213,12 @@ async function loadWorkflowProject(target: string): Promise<WorkflowProject> {
 
   const directWorkflowDirectory = basename(absoluteTarget).toLowerCase() === "workflows" &&
     basename(dirname(absoluteTarget)).toLowerCase() === ".github";
+  const directGithubDirectory = basename(absoluteTarget).toLowerCase() === ".github";
   const workflowDirectory = directWorkflowDirectory
     ? absoluteTarget
-    : join(absoluteTarget, ".github", "workflows");
+    : directGithubDirectory
+      ? join(absoluteTarget, "workflows")
+      : join(absoluteTarget, ".github", "workflows");
   const workflowDirectoryMetadata = await lstat(workflowDirectory).catch(() => undefined);
   if (!workflowDirectoryMetadata) return { files: [], limitations: [] };
   if (workflowDirectoryMetadata.isSymbolicLink()) {
