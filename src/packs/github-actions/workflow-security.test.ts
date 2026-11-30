@@ -213,6 +213,25 @@ jobs:
 });
 
 describe("GitHub Actions loader boundaries", () => {
+  test("scans workflows when the .github directory itself is the target", async () => {
+    const root = await temporaryRoot();
+    const github = join(root, ".github");
+    await put(root, ".github/workflows/greet.yml", `on: issues
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "New issue ${"${{ github.event.issue.title }}"}"
+`);
+
+    const result = await runGithubActionsSecurity(github);
+
+    expect(result.findings.map((finding) => finding.rule_id)).toEqual([
+      GITHUB_ACTIONS_EXPRESSION_INJECTION_RULE_ID,
+    ]);
+    expect(result.findings[0]?.location.file).toBe(".github/workflows/greet.yml");
+  });
+
   test("only inspects direct workflow files and fails closed on malformed YAML", async () => {
     const root = await temporaryRoot();
     await put(root, ".github/workflows/nested/ignored.yml", `on: issues\njobs: {x: {steps: [{run: 'echo \${{ github.event.issue.title }}'}]}}\n`);
